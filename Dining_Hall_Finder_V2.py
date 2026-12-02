@@ -15,16 +15,30 @@ set_site_information(
 )
 RATINGS_KEY = "menu-lookup-ratings"
 '''LLM Written Code:'''
-def save_rating(food_name: str, rating: int) -> None:
+def save_rating(food_name: str, rating: str) -> bool:
     '''Saves ratings to a seperate file using json (JavaScript Object Notation).
     from js import localStorage format for storing data over multiple runs of a project, made
     for Java but can be used in python as well.'''
+    # LLM written code
+    food_name = food_name.strip()
+    if not food_name:
+        return False
+
+    try:
+        score = int(rating)
+    except (ValueError, TypeError):
+        return False
+
+    if score < 1 or score > 5:
+        return False
+
     #2nd part LLM Written
     from js import localStorage  # type: ignore[import-not-found]
     saved = localStorage.getItem(RATINGS_KEY)
     scores_by_food = json.loads(saved) if saved else {}
-    scores_by_food.setdefault(food_name, []).append(rating)
+    scores_by_food.setdefault(food_name, []).append(score)
     localStorage.setItem(RATINGS_KEY, json.dumps(scores_by_food))
+    return True
 '''End of LLM Written Code. Import json helps create a seperate file that is kept which will keep ratings, this file survives restarts because of json, it is important to be
 able to track ratings'''
 text = "Food+calorie.txt"
@@ -137,7 +151,7 @@ def index(state: State, time: str = "") -> Page:
     return Page(state, [
         Header("Menu Lookup"),
         "What time is it?",
-        SelectBox("time", ["Enter", "12 AM", "1 AM","2 AM","3 AM","4 AM","5 AM","6 AM","7 AM","8 AM","9 AM","10 AM","11 AM","12 PM","1 PM","2 PM","3 PM","4 PM","5 PM","6 PM","7 PM","8 PM","9 PM","10 PM","11 PM"],default_value=time, on_change = check_hours),
+        SelectBox("time", ["Enter", "12 AM", "1 AM","2 AM","3 AM","4 AM","5 AM","6 AM","7 AM","8 AM","9 AM","10 AM","11 AM","12 PM","1 PM","2 PM","3 PM","4 PM","5 PM","6 PM","7 PM","8 PM","9 PM","10 PM","11 PM"],default_value=time or "Enter", on_change = check_hours),
         "\n",
         
         Header(opened),
@@ -149,19 +163,19 @@ def index(state: State, time: str = "") -> Page:
         
         "Choose a type of food",
         "\n",
-        Button("Main Dish", "main_dish"),
+        Link("Main Dish", "main_dish"),
         
-        Button("Protein", "protein"),
-        Button("Grain", "grain"),
-        Button("Vegetable", "vegetable"),
-        Button("Fruit", "fruit"),
-        Button("Sauce", "sauce"),
-        Button("Dairy", "dairy"),
-        Button("Beverage", "beverage")
+        Link("Protein", "protein"),
+        Link("Grain", "grain"),
+        Link("Vegetable", "vegetable"),
+        Link("Fruit", "fruit"),
+        Link("Sauce", "sauce"),
+        Link("Dairy", "dairy"),
+        Link("Beverage", "beverage")
         
     ])
 @route
-def rating_entered(state: State, rating: int) -> Page:
+def rating_entered(state: State, rating: str) -> Page:
     '''Processes the rating given
     Parameters:
     state: a variable that gets kept through the entire process, keeps information that gets updated through the program
@@ -169,15 +183,16 @@ def rating_entered(state: State, rating: int) -> Page:
     Returns:
     a page that either updates the rating if rating is valid or asks for a rating again if the rating is invalid
     '''
-    if(rating >=1 and rating <= 5):
-       save_rating(state.current_food, rating)
-       state.Rating = load_ratings()
-       return search(state, state.current_food)
+    # LLM written code
+    if save_rating(state.current_food, rating):
+        state.Rating = load_ratings()
+        return search(state, state.current_food)
     else:
         return Page(state, [
-            "Enter a rating 1-5",
+            "Choose a food and enter a whole-number rating from 1 to 5.",
             TextBox("rating"),
-            Button("Enter rating", "rating_entered")
+            Button("Enter rating", "rating_entered"),
+            Link("Back To Home", "index")
         ])
             
 @route
@@ -200,13 +215,13 @@ def main_dish(state: State) -> Page:
           result += "\n" + one_line[0]
     return Page(state, [
         Header("Main Dishes on the menu now:"),
+        Link("Back To Home", "index"),
         result,
-        "\n",
-        Button("Back To Home", index)
+        "\n"
     ])
 
 @route
-def protein(state: State, Enter_Food: str) -> Page:
+def protein(state: State) -> Page:
     '''
     Searches for foods with the protein label in food+calories.txt and adds them to a list that gets printed when
     protein button is selected
@@ -225,12 +240,12 @@ def protein(state: State, Enter_Food: str) -> Page:
             result += "\n" + one_line[0]
     return Page(state, [
         Header("Proteins on the menu now:"),
+        Link("Back To Home", "index"),
         result,
-        "\n",
-        Button("Back To Home", index)
+        "\n"
     ])
 @route
-def grain(state: State, Enter_Food: str) -> Page:
+def grain(state: State) -> Page:
     '''
     Searches for foods with the grain label in food+calories.txt and adds them to a list that gets printed when
     grain button is selected
@@ -249,12 +264,12 @@ def grain(state: State, Enter_Food: str) -> Page:
             result += "\n" + one_line[0]
     return Page(state, [
         Header("Grains on the menu now:"),
+        Link("Back To Home", "index"),
         result,
-        "\n",
-        Button("Back To Home", index)
+        "\n"
     ])
 @route
-def vegetable(state: State, Enter_Food: str) -> Page:
+def vegetable(state: State) -> Page:
     '''
     Searches for foods with the vegetable label in food+calories.txt and adds them to a list that gets printed when
     vegetable button is selected
@@ -273,12 +288,12 @@ def vegetable(state: State, Enter_Food: str) -> Page:
             result += "\n" + one_line[0]
     return Page(state, [
         Header("Vegetables on the menu now:"),
+        Link("Back To Home", "index"),
         result,
-        "\n",
-        Button("Back To Home", index)
+        "\n"
     ])
 @route
-def fruit(state: State, Enter_Food: str) -> Page:
+def fruit(state: State) -> Page:
     '''
     Searches for foods with the fruit label in food+calories.txt and adds them to a list that gets printed when
     fruit button is selected
@@ -299,12 +314,12 @@ def fruit(state: State, Enter_Food: str) -> Page:
             result += "\n" + one_line[0]
     return Page(state, [
         Header("Fruits on the menu now:"),
+        Link("Back To Home", "index"),
         result,
-        "\n",
-        Button("Back To Home", index)
+        "\n"
     ])
 @route
-def beverage(state: State, Enter_Food: str) -> Page:
+def beverage(state: State) -> Page:
     '''
     Searches for foods with the beverage label in food+calories.txt and adds them to a list that gets printed when
     beverage button is selected
@@ -323,12 +338,12 @@ def beverage(state: State, Enter_Food: str) -> Page:
             result += "\n" + one_line[0]
     return Page(state, [
         Header("Beverages on the menu now:"),
+        Link("Back To Home", "index"),
         result,
-        "\n",
-        Button("Back To Home", index)
+        "\n"
     ])
 @route
-def sauce(state: State, Enter_Food: str) -> Page:
+def sauce(state: State) -> Page:
     '''
     Searches for foods with the sauce label in food+calories.txt and adds them to a list that gets printed when
     sauce button is selected
@@ -348,12 +363,12 @@ def sauce(state: State, Enter_Food: str) -> Page:
             result += "\n" + one_line[0]
     return Page(state, [
         Header("Sauce on the menu now:"),
+        Link("Back To Home", "index"),
         result,
-        "\n",
-        Button("Back To Home", index)
+        "\n"
     ])
 @route
-def dairy(state: State, Enter_Food: str) -> Page:
+def dairy(state: State) -> Page:
     '''
     Searches for foods with the dairy label in food+calories.txt and adds them to a list that gets printed when
     dairy button is selected
@@ -372,9 +387,9 @@ def dairy(state: State, Enter_Food: str) -> Page:
             result += "\n" + one_line[0]
     return Page(state, [
         Header("Dairy on the menu now:"),
+        Link("Back To Home", "index"),
         result,
-        "\n",
-        Button("Back To Home", index)
+        "\n"
     ])
 def create_food(contents: list[str]) -> Food:
     '''
@@ -387,9 +402,9 @@ def create_food(contents: list[str]) -> Food:
     a Food object
     '''
     calories = int(contents[1].split()[0])
-    return Food(contents[0], contents[1], contents[2] == "Vegetarian")
+    return Food(contents[0], calories, contents[2] == "Vegetarian")
 @route
-def search(state: State, Enter_Food: str) -> Page:
+def search(state: State, Enter_Food: str, time: str = "Enter") -> Page:
     '''
     Searches through for foods that meet enter_food search
     Parameters:
@@ -397,10 +412,17 @@ def search(state: State, Enter_Food: str) -> Page:
     Enter_Food: gotten from the person searching for a food, used to find food that either meet the criteria or exactly the same
     Returns: Either a page of the exact food searched or a page with a list of all foods that match query
     '''
+    # LLM written code
+    entry = Enter_Food.strip().lower()
+    if not entry:
+        return Page(state, [
+            Paragraph("Enter a food name to search."),
+            Link("Back To Home", "index"),
+        ])
+
     result = ""
     for line in food_lines:
         one_line = line.split(" ) ")
-        entry = Enter_Food.strip().lower()
         food_name = one_line[0]
         if(")" in food_name):
             food_name = food_name.replace(")"," ")
@@ -426,7 +448,7 @@ def search(state: State, Enter_Food: str) -> Page:
                 TextBox("rating"),
                 
                 Button("Save Rating", "rating_entered"),
-                Button("Back To Home", index)
+                Link("Back To Home", "index")
             ])
         elif(entry in food_name.lower()):
             result += "\n" + food_name
@@ -434,13 +456,14 @@ def search(state: State, Enter_Food: str) -> Page:
         return Page(state, [
             Header("No foods matched search"),
             "\n",
-            Button("Back To Home", index)
+            Link("Back To Home", "index")
         ])
     return Page(state, [
         Header("Foods That Match Search"),
+        Link("Back To Home", "index"),
         result,
-        "\n",
-        Button("Back To Home", index)
+        "\n"
+        
         
     ])
 
@@ -455,3 +478,5 @@ info.close()
         
     
     
+
+
