@@ -1,6 +1,67 @@
 from drafter import *
 from dataclasses import dataclass
 import json
+# LLM written code
+add_website_css("""
+    #drafter-body-- {
+        background-color: #111827;
+        color: #f9fafb;
+        font-family: Arial, sans-serif;
+        max-width: 850px;
+        margin: 30px auto;
+        padding: 32px;
+        border-radius: 18px;
+        line-height: 1.7;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    #drafter-body-- h1 {
+        color: #86efac;
+        font-size: 32px;
+        margin-bottom: 24px;
+    }
+
+    #drafter-body-- input,
+    #drafter-body-- select {
+        background-color: #1f2937;
+        color: white;
+        border: 1px solid #6b7280;
+        border-radius: 8px;
+        padding: 12px;
+        margin: 8px;
+        font-size: 16px;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    #drafter-body-- button,
+    #drafter-body-- a {
+        display: inline-block;
+        background-color: #166534;
+        color: white;
+        border: 1px solid #4ade80;
+        border-radius: 8px;
+        padding: 10px 18px;
+        margin: 6px;
+        font-size: 16px;
+        font-weight: bold;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    #drafter-body-- button:hover,
+    #drafter-body-- a:hover {
+        background-color: #15803d;
+    }
+
+    #drafter-body-- input:focus-visible,
+    #drafter-body-- select:focus-visible,
+    #drafter-body-- button:focus-visible,
+    #drafter-body-- a:focus-visible {
+        outline: 3px solid #86efac;
+        outline-offset: 3px;
+    }
+""")
 set_website_title("Dining Hall Finder")
 
 set_site_information(
